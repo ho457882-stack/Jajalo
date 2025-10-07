@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinematic Photo Gallery</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif;}
+  body {
+    background: url('B.jpg') no-repeat center/cover;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .overlay {
+    position: absolute;
+    top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 0;
+  }
+
+  .gallery {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 95%;
+    height: 330px;
+    z-index: 1;
+  }
+
+  .card {
+    position: absolute;
+    width: 220px;
+    height: 300px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(255, 100, 200, 0.3);
+    transition: all 0.5s ease;
+    cursor: pointer;
+  }
+
+  .card img, .card video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card.left {
+    transform: translateX(-140px) scale(0.85);
+    opacity: 0.6;
+  }
+
+  .card.center {
+    transform: translateX(0) scale(1.1);
+    z-index: 2;
+    box-shadow: 0 0 35px rgba(255, 120, 250, 0.8);
+  }
+
+  .card.right {
+    transform: translateX(140px) scale(0.85);
+    opacity: 0.6;
+  }
+
+  .description {
+    width: 90%;
+    background: rgba(0, 0, 0, 0.6);
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(255, 120, 250, 0.5);
+    backdrop-filter: blur(6px);
+    z-index: 2;
+  }
+
+  .description h2 {
+    background: linear-gradient(45deg, #ff5edf, #ffb960);
+    -webkit-background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+
+  .description p {
+    font-size: 13px;
+    line-height: 1.4em;
+  }
+
+  .play-btn {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(45deg, #ff5edf, #ffb960);
+    border: none;
+    border-radius: 25px;
+    padding: 6px 15px;
+    font-weight: bold;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255, 100, 200, 0.5);
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 15px;
+    z-index: 2;
+  }
+
+  .btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 25px;
+    background: linear-gradient(45deg, #ff5edf, #ffb960);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255, 100, 200, 0.5);
+    transition: 0.3s;
+  }
+
+  .btn:active {
+    transform: scale(0.95);
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      width: 170px;
+      height: 230px;
+    }
+    .gallery {
+      height: 270px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+
+<div class="gallery">
+  <div class="card center" data-title="Photo One" data-desc="Ito ang unang larawan, sample description lang.">
+    <img src="1.jpg" alt="Photo 1">
+  </div>
+
+  <div class="card right" data-title="FIREWORKS" data-desc="Ang 'Fireworks' ay tungkol kina Norimichi at Nazuna na nakadiskubre ng mahiwagang bola na kayang ibalik ang oras. Gamit ito, paulit-ulit sinusubukan ni Norimichi baguhin ang nakaraan upang makasama si Nazuna at baguhin ang kanilang kapalaran." data-type="video">
+    <img src="2.jpg" alt="Photo 2">
+    <button class="play-btn">▶ Play Video</button>
+  </div>
+
+  <div class="card left" data-title="Photo Three" data-desc="Ikatlong larawan, sample description lamang.">
+    <img src="3.jpg" alt="Photo 3">
+  </div>
+</div>
+
+<div class="description">
+  <h2>Photo One</h2>
+  <p>Ito ang unang larawan, sample description lang.</p>
+</div>
+
+<div class="controls">
+  <button class="btn" id="prevBtn">⟵ Prev</button>
+  <button class="btn" id="nextBtn">Next ⟶</button>
+</div>
+
+<script>
+  const cards = document.querySelectorAll('.card');
+  const descTitle = document.querySelector('.description h2');
+  const descText = document.querySelector('.description p');
+  const nextBtn = document.getElementById('nextBtn');
+  const prevBtn = document.getElementById('prevBtn');
+
+  let order = ['left', 'center', 'right'];
+
+  function updateCards() {
+    cards.forEach((card, i) => {
+      card.className = 'card ' + order[i];
+      const playBtn = card.querySelector('.play-btn');
+      if (playBtn) playBtn.style.display = (order[i] === 'center') ? 'block' : 'none';
+    });
+
+    const centerCard = cards[order.indexOf('center')];
+    descTitle.textContent = centerCard.dataset.title;
+    descText.textContent = centerCard.dataset.desc;
+  }
+
+  nextBtn.onclick = () => {
+    order.unshift(order.pop());
+    updateCards();
+  };
+
+  prevBtn.onclick = () => {
+    order.push(order.shift());
+    updateCards();
+  };
+
+  updateCards();
+
+  // PLAY VIDEO BUTTON
+  const playBtn = document.querySelector('.card[data-type="video"] .play-btn');
+  playBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const card = e.target.closest('.card');
+    card.innerHTML = `<video src="v.mp4" controls autoplay loop></video>`;
+  });
+</script>
+
+</body>
+</html>
